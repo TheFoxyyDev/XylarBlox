@@ -1,0 +1,362 @@
+window, popover, tooltip {
+  font-family: "Rubik", "Google Sans Text", "Inter", "Archivo", "Adwaita Sans", sans-serif;
+  font-size: 13.5px;
+  color: @m3_on_surface;
+}
+window.background, window.csd {
+  background-color: @m3_surface;
+  border-radius: 20px;
+}
+window.csd {
+  box-shadow: 0 0 0 1px alpha(@m3_outline_variant, 0.7), 0 18px 48px alpha(@m3_shadow, 0.42);
+}
+toolbarview, stack, scrolledwindow, viewport {
+  background-color: transparent;
+  background-image: none;
+}
+.material-backdrop {
+  border-radius: 20px;
+  background-color: @m3_surface;
+  background-image:
+    radial-gradient(circle at 16% 14%, alpha(@m3_primary_container, 0.3), transparent 52%),
+    radial-gradient(circle at 88% 86%, alpha(@m3_tertiary_container, 0.24), transparent 52%);
+}
+
+.material row .title, .material .heading {
+  color: @m3_on_surface;
+  opacity: 1;
+}
+.material row .subtitle, .material .dimmed, .material .dim-label,
+.material preferencesgroup > box > box.header label.description,
+.material preferencesgroup > box > box.header > box.labels > label.body,
+.material preferencespage > scrolledwindow > viewport > clamp > box > label.description {
+  color: @m3_on_surface_variant;
+  opacity: 1;
+}
+.material label.error, .material .error label, .material row.error .title { color: @m3_error; }
+.material label.warning, .material image.warning { color: @m3_warning; }
+.material label.success, .material image.success { color: @m3_success; }
+selection { background-color: alpha(@m3_primary, 0.28); color: @m3_on_surface; }
+
+.material headerbar {
+  min-height: 52px;
+  padding: 0 6px;
+  background: transparent;
+  border-bottom: none;
+  color: @m3_on_surface;
+}
+.material headerbar viewswitcher {
+  padding: 4px;
+  border: 1px solid alpha(@m3_outline_variant, 0.52);
+  border-radius: 999px;
+  background-color: alpha(@m3_surface_container_low, 0.92);
+}
+.material .app-header viewswitcher button:not(.flat):not(.link):not(.tab):not(.traffic-light) {
+  min-width: 112px;
+  min-height: 30px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background-color: transparent;
+  border: none;
+  color: @m3_on_surface_variant;
+  font-weight: 500;
+  box-shadow: none;
+}
+.material .app-header viewswitcher button:not(.flat):not(.link):not(.tab):not(.traffic-light):hover {
+  background-color: alpha(@m3_on_surface, 0.08);
+  color: @m3_on_surface;
+}
+.material .app-header viewswitcher button:not(.flat):not(.link):not(.tab):not(.traffic-light):checked {
+  background-color: @m3_secondary_container;
+  color: @m3_on_secondary_container;
+  font-weight: 600;
+}
+.material .app-header viewswitcher button:not(.flat):not(.link):not(.tab):not(.traffic-light):checked * {
+  color: @m3_on_secondary_container;
+}
+
+.material inline-view-switcher toggle-group {
+  padding: 4px;
+  border: 1px solid alpha(@m3_outline_variant, 0.55);
+  border-radius: 999px;
+  background-color: alpha(@m3_surface_container_low, 0.92);
+}
+.material inline-view-switcher toggle {
+  padding: 4px 16px;
+  border-radius: 999px;
+  color: @m3_on_surface_variant;
+  font-weight: 500;
+}
+.material inline-view-switcher toggle:hover:not(:checked) {
+  background-color: alpha(@m3_on_surface, 0.07);
+  color: @m3_on_surface;
+}
+.material inline-view-switcher toggle:checked {
+  background-color: @m3_primary_container;
+  color: @m3_on_primary_container;
+  font-weight: 600;
+}
+.material inline-view-switcher separator { background: transparent; }
+
+.material .client-surface {
+  margin: 22px;
+  padding: 34px 52px;
+  border: 1px solid alpha(@m3_outline_variant, 0.48);
+  border-radius: 28px;
+  background-color: alpha(@m3_surface_container_low, 0.9);
+  box-shadow: 0 18px 46px alpha(@m3_shadow, 0.24);
+}
+.material .client-surface .title-1 {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: @m3_on_surface;
+}
+.material .app-icon.studio-icon { filter: saturate(0.92) brightness(1.06); }
+.material .client-surface .app-icon.studio-icon {
+  filter: saturate(0.92) brightness(1.06) drop-shadow(0 0 24px alpha(@m3_tertiary, 0.24));
+}
+.material .client-surface button.flat {
+  padding: 7px 16px;
+  border-radius: 999px;
+  color: @m3_primary;
+  font-weight: 500;
+}
+.material .client-surface button.flat:hover {
+  background-color: alpha(@m3_primary, 0.12);
+  color: @m3_primary;
+}
+
+.material button:not(.flat):not(.link):not(.tab):not(.traffic-light),
+dialog button:not(.flat):not(.link):not(.tab):not(.traffic-light) {
+  padding: 7px 16px;
+  border-radius: 999px;
+  background-color: @m3_secondary_container;
+  background-image: none;
+  border: 1px solid transparent;
+  color: @m3_on_secondary_container;
+  font-weight: 500;
+  box-shadow: none;
+}
+.material button:not(.flat):not(.link):not(.tab):not(.traffic-light):hover,
+dialog button:not(.flat):not(.link):not(.tab):not(.traffic-light):hover {
+  background-color: @m3_secondary_container_hover;
+  color: @m3_on_secondary_container;
+}
+.material button:not(.flat):not(.link):not(.tab):not(.traffic-light):active,
+dialog button:not(.flat):not(.link):not(.tab):not(.traffic-light):active {
+  background-color: @m3_secondary_container_active;
+  color: @m3_on_secondary_container;
+}
+.material button:not(.flat):not(.link):not(.tab):not(.traffic-light):disabled,
+dialog button:not(.flat):not(.link):not(.tab):not(.traffic-light):disabled {
+  background-color: alpha(@m3_on_surface, 0.12);
+  color: alpha(@m3_on_surface, 0.38);
+  opacity: 1;
+}
+.material button.suggested-action:not(.flat):not(.link):not(.tab):not(.traffic-light),
+dialog button.suggested:not(.flat):not(.link):not(.tab):not(.traffic-light) {
+  background-color: @m3_primary;
+  color: @m3_on_primary;
+  font-weight: 600;
+}
+.material button.suggested-action:not(.flat):not(.link):not(.tab):not(.traffic-light) *,
+dialog button.suggested:not(.flat):not(.link):not(.tab):not(.traffic-light) * { color: @m3_on_primary; }
+.material button.destructive-action:not(.flat):not(.link):not(.tab):not(.traffic-light),
+dialog button.destructive:not(.flat):not(.link):not(.tab):not(.traffic-light) {
+  background-color: @m3_error_container;
+  color: @m3_on_error_container;
+  font-weight: 600;
+}
+.material button.destructive-action:not(.flat):not(.link):not(.tab):not(.traffic-light) *,
+dialog button.destructive:not(.flat):not(.link):not(.tab):not(.traffic-light) * { color: @m3_on_error_container; }
+.material button.flat { border-radius: 999px; color: @m3_on_surface_variant; }
+.material button.flat:hover { background-color: alpha(@m3_on_surface, 0.08); color: @m3_on_surface; }
+button:focus-visible, toggle:focus-visible, row:focus-visible, switch:focus-visible {
+  outline: 2px solid @m3_primary;
+  outline-offset: 2px;
+}
+
+.material .client-surface button.play-launch.pill:not(.flat):not(.link):not(.tab):not(.traffic-light) {
+  min-width: 158px;
+  min-height: 44px;
+  padding: 10px 26px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.material .client-surface button.play-launch.suggested-action.pill:not(.flat):not(.link):not(.tab):not(.traffic-light) {
+  border-color: transparent;
+  background-color: @m3_primary;
+  color: @m3_on_primary;
+  box-shadow: 0 8px 24px alpha(@m3_primary, 0.24);
+}
+.material .client-surface button.play-launch.suggested-action.pill:not(.flat):not(.link):not(.tab):not(.traffic-light):not(:disabled):hover,
+.material .client-surface button.play-launch.suggested-action.pill:not(.flat):not(.link):not(.tab):not(.traffic-light):not(:disabled):focus-visible {
+  border-color: transparent;
+  background-color: @m3_primary_hover;
+  color: @m3_on_primary;
+  box-shadow: 0 10px 28px alpha(@m3_primary, 0.32);
+}
+.material .client-surface button.play-launch.suggested-action.pill:not(.flat):not(.link):not(.tab):not(.traffic-light):not(:disabled):active {
+  background-color: @m3_primary_active;
+}
+.material .client-surface button.play-launch.suggested-action.pill:not(.flat):not(.link):not(.tab):not(.traffic-light):not(:disabled):not(.destructive-action) * {
+  color: @m3_on_primary;
+}
+.material .client-surface button.play-launch.destructive-action.pill:not(.flat):not(.link):not(.tab):not(.traffic-light):not(:disabled):hover {
+  background-color: @m3_error_container_hover;
+}
+
+.material .settings-search {
+  margin: 12px 4px 0 12px;
+  min-height: 38px;
+  border-radius: 999px;
+  background-color: @m3_surface_container_high;
+  border: 1px solid alpha(@m3_outline_variant, 0.55);
+}
+.material .settings-page separator.vertical { background: transparent; }
+.material .settings-sidebar {
+  margin: 10px 4px 12px 12px;
+  padding: 6px 0;
+  border: 1px solid alpha(@m3_outline_variant, 0.45);
+  border-radius: 20px;
+  background-color: alpha(@m3_surface_container_low, 0.94);
+}
+.material .settings-sidebar row {
+  min-height: 38px;
+  margin: 2px 8px;
+  padding: 0 6px;
+  border-radius: 999px;
+  color: @m3_on_surface_variant;
+}
+.material .settings-sidebar row:hover { background-color: alpha(@m3_on_surface, 0.07); color: @m3_on_surface; }
+.material .settings-sidebar row:selected { background-color: @m3_secondary_container; }
+.material .settings-sidebar row:selected label,
+.material .settings-sidebar row:selected image { color: @m3_on_secondary_container; font-weight: 600; }
+
+.material preferencesgroup > box > box.header { margin: 4px 14px 8px; }
+.material preferencesgroup > box > box.header label.title,
+.material preferencesgroup > box > box.header label.heading {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: @m3_primary;
+}
+.material list.boxed-list, .material list.boxed-list-separate > row, .material .card {
+  border: 1px solid alpha(@m3_outline_variant, 0.45);
+  border-radius: 20px;
+  background-color: alpha(@m3_surface_container, 0.95);
+  color: @m3_on_surface;
+}
+.material list.boxed-list > row { border-bottom: 1px solid alpha(@m3_outline_variant, 0.34); color: @m3_on_surface; }
+.material list.boxed-list > row:first-child { border-top-left-radius: 19px; border-top-right-radius: 19px; }
+.material list.boxed-list > row:last-child { border-bottom: none; border-bottom-left-radius: 19px; border-bottom-right-radius: 19px; }
+.material list.boxed-list > row.activatable:hover { background-color: alpha(@m3_on_surface, 0.05); }
+.material row.combo dropdown > button:not(.flat):not(.link):not(.tab):not(.traffic-light) {
+  background-color: transparent;
+  border-color: transparent;
+  color: @m3_on_surface;
+}
+.material row.spin spinbutton > button:not(.flat):not(.link):not(.tab):not(.traffic-light) {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 999px;
+  background-color: @m3_surface_container_high;
+  border: 1px solid alpha(@m3_outline_variant, 0.55);
+  color: @m3_on_surface;
+}
+
+.material switch {
+  min-width: 46px;
+  min-height: 26px;
+  padding: 3px;
+  border: 2px solid @m3_outline;
+  border-radius: 999px;
+  background-color: @m3_surface_container_highest;
+}
+.material switch > slider {
+  min-width: 16px;
+  min-height: 16px;
+  border-radius: 999px;
+  background-color: @m3_outline;
+}
+.material switch:checked { background-color: @m3_primary; border-color: @m3_primary; }
+.material switch:checked > slider { min-width: 20px; min-height: 20px; background-color: @m3_on_primary; }
+.material scale > trough, .material progressbar > trough {
+  min-height: 6px;
+  border-radius: 999px;
+  background-color: @m3_surface_container_highest;
+}
+.material scale > trough > highlight, .material progressbar > trough > progress {
+  min-height: 6px;
+  border-radius: 999px;
+  background-color: @m3_primary;
+}
+.material scale > trough > slider {
+  min-width: 16px;
+  min-height: 16px;
+  margin: -5px;
+  border-radius: 999px;
+  background-color: @m3_primary;
+  border: 2px solid @m3_on_primary;
+}
+.material checkbutton > check { border-radius: 5px; border: 2px solid @m3_outline; }
+.material checkbutton > radio { border-radius: 999px; border: 2px solid @m3_outline; }
+.material checkbutton > check:checked, .material checkbutton > radio:checked {
+  border-color: @m3_primary;
+  background-color: @m3_primary;
+  color: @m3_on_primary;
+}
+.material entry, .material spinbutton {
+  border: 1px solid alpha(@m3_outline_variant, 0.72);
+  border-radius: 12px;
+  background-color: @m3_surface_container_lowest;
+  color: @m3_on_surface;
+  caret-color: @m3_primary;
+}
+.material entry:focus-within, .material spinbutton:focus-within {
+  border-color: @m3_primary;
+  box-shadow: 0 0 0 2px alpha(@m3_primary, 0.22);
+}
+.material entry > text > placeholder { color: @m3_on_surface_variant; }
+.material scrollbar > range > trough > slider {
+  min-width: 6px;
+  min-height: 6px;
+  border-radius: 999px;
+  background-color: alpha(@m3_outline, 0.42);
+}
+.material separator { background-color: alpha(@m3_outline_variant, 0.45); }
+
+popover > contents, popover.menu > contents {
+  padding: 6px;
+  border: 1px solid alpha(@m3_outline_variant, 0.6);
+  border-radius: 18px;
+  background-color: @m3_surface_container_high;
+  color: @m3_on_surface;
+  box-shadow: 0 12px 32px alpha(@m3_shadow, 0.34);
+}
+popover > arrow { border-color: alpha(@m3_outline_variant, 0.6); background-color: @m3_surface_container_high; }
+popover modelbutton, popover listview > row, popover list > row {
+  padding: 7px 12px;
+  border-radius: 10px;
+  color: @m3_on_surface;
+}
+popover modelbutton:hover, popover listview > row:hover, popover list > row:hover,
+popover listview > row:selected {
+  background-color: @m3_secondary_container;
+  color: @m3_on_secondary_container;
+}
+dialog.alert sheet, dialog sheet, window.dialog, window.messagedialog, .dialog-contents {
+  border: 1px solid alpha(@m3_outline_variant, 0.52);
+  border-radius: 28px;
+  background-color: @m3_surface_container_high;
+  color: @m3_on_surface;
+}
+dialog.alert .heading, .alert .title-2, .title-2 { color: @m3_on_surface; }
+dialog.alert .body { color: @m3_on_surface_variant; }
+dialog.alert .response-area { border-top: 1px solid alpha(@m3_outline_variant, 0.35); padding: 12px 14px; border-spacing: 8px; }
+dimming { background-color: alpha(@m3_shadow, 0.45); }
+toast { border: 1px solid alpha(@m3_outline_variant, 0.55); border-radius: 999px; background-color: @m3_surface_container_highest; color: @m3_on_surface; }
+tooltip, tooltip.background { border: 1px solid alpha(@m3_outline_variant, 0.55); border-radius: 10px; background-color: @m3_surface_container_highest; color: @m3_on_surface; }
+banner > revealer > widget { border-bottom: 1px solid alpha(@m3_outline_variant, 0.45); background-color: @m3_primary_container; color: @m3_on_primary_container; }
+textview, textview > text { color: @m3_on_surface; }

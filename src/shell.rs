@@ -55,6 +55,16 @@ pub fn surface(content: &impl IsA<gtk::Widget>, state: &crate::state::AppState) 
         Some("monochrome"),
     );
     backgrounds.add_named(&backdrop, Some("glass"));
+    #[cfg(target_os = "linux")]
+    backgrounds.add_named(
+        &gtk::Box::builder()
+            .hexpand(true)
+            .vexpand(true)
+            .can_target(false)
+            .css_classes(["material-backdrop"])
+            .build(),
+        Some("material"),
+    );
     backgrounds.add_named(
         &crate::components::scenery::scenery_backdrop(state),
         Some("scenery"),
@@ -68,6 +78,8 @@ pub fn surface(content: &impl IsA<gtk::Widget>, state: &crate::state::AppState) 
                 backgrounds.set_visible_child_name(match state.theme() {
                     Theme::Monochrome => "monochrome",
                     Theme::MacTahoe | Theme::Noctalia => "glass",
+                    #[cfg(target_os = "linux")]
+                    Theme::Material => "material",
                     _ => "scenery",
                 });
             }

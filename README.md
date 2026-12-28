@@ -45,7 +45,7 @@ You can also [build it yourself](docs/building.md) as a Flatpak or with Nix.
 
 ## Themes
 
-Seven looks, four of them with a live background. The motion pauses while you play and follows your system's reduced animation setting.
+Eight looks, four of them with a live background. The motion pauses while you play and follows your system's reduced animation setting.
 
 <img src="assets/screenshots/themes.webp" alt="The XylarBlox themes side by side" width="860">
 
@@ -58,8 +58,12 @@ Seven looks, four of them with a live background. The motion pauses while you pl
 | **White Sakura** | A white tree over misty water, with falling petals |
 | **Event Horizon** | A black hole and its spinning disk |
 | **Paper Tide** | Layers of gray paper moving like waves |
+| **Material**      | Soft tonal surfaces with rounded pill buttons  |
 
 Pick yours in **Settings → General → App theme**. Right below it, **Font → Wide** gives titles and buttons a broader look.
+
+> [!NOTE]
+> The **material** theme pulls colors from your matugen setup. This only works if you have one installed. If you do not it falls back to end4's default colors.
 
 ## Features
 

@@ -1,4 +1,3 @@
-#[cfg(target_os = "linux")]
 mod matugen;
 
 use crate::components::scenery::Scenery;
@@ -10,25 +9,12 @@ use serde::{Deserialize, Serialize};
 #[enum_type(name = "XylarBloxTheme")]
 pub enum Theme {
     #[default]
-    #[cfg_attr(
-        target_os = "linux",
-        serde(rename = "monochrome", alias = "adwaita", alias = "grid")
-    )]
-    #[cfg_attr(
-        not(target_os = "linux"),
-        serde(
-            rename = "monochrome",
-            alias = "adwaita",
-            alias = "grid",
-            alias = "material"
-        )
-    )]
+    #[serde(rename = "monochrome", alias = "adwaita", alias = "grid")]
     Monochrome,
     #[serde(rename = "mac_tahoe")]
     MacTahoe,
     #[serde(rename = "noctalia")]
     Noctalia,
-    #[cfg(target_os = "linux")]
     #[serde(rename = "material")]
     Material,
     #[serde(rename = "topo_drift")]
@@ -46,7 +32,6 @@ impl Theme {
         Self::Monochrome,
         Self::MacTahoe,
         Self::Noctalia,
-        #[cfg(target_os = "linux")]
         Self::Material,
         Self::TopoDrift,
         Self::WhiteSakura,
@@ -59,7 +44,6 @@ impl Theme {
             Self::Monochrome => "Monochrome",
             Self::MacTahoe => "Mac Tahoe",
             Self::Noctalia => "Noctalia",
-            #[cfg(target_os = "linux")]
             Self::Material => "Material",
             Self::TopoDrift => "Topo Drift",
             Self::WhiteSakura => "White Sakura",
@@ -73,7 +57,6 @@ impl Theme {
             Self::Monochrome => "monochrome",
             Self::MacTahoe => "mac-tahoe",
             Self::Noctalia => "noctalia",
-            #[cfg(target_os = "linux")]
             Self::Material => "material",
             Self::TopoDrift | Self::WhiteSakura | Self::EventHorizon | Self::PaperTide => "scenery",
         }
@@ -90,7 +73,6 @@ impl Theme {
                 "brightness(0.78) sepia(1) hue-rotate(205deg) saturate(1.5)",
                 "0 0 24px rgba(170, 150, 255, 0.24)",
             ),
-            #[cfg(target_os = "linux")]
             Self::Material => ("brightness(0.96)", "0 0 26px rgba(174, 198, 255, 0.3)"),
             Self::TopoDrift => (
                 "brightness(0.92) sepia(0.16) hue-rotate(170deg)",
@@ -114,9 +96,7 @@ impl Theme {
 
     pub fn scenery(self) -> Option<Scenery> {
         match self {
-            Self::Monochrome | Self::MacTahoe | Self::Noctalia => None,
-            #[cfg(target_os = "linux")]
-            Self::Material => None,
+            Self::Monochrome | Self::MacTahoe | Self::Noctalia | Self::Material => None,
             Self::TopoDrift => Some(Scenery::TopoDrift),
             Self::WhiteSakura => Some(Scenery::WhiteSakura),
             Self::EventHorizon => Some(Scenery::EventHorizon),
@@ -171,13 +151,9 @@ pub fn install() -> std::rc::Rc<ThemeProvider> {
 
 pub fn apply(provider: &ThemeProvider, theme: Theme, font: AppFont) {
     provider.selected.set((theme, font));
-    #[cfg(target_os = "linux")]
     let material_palette = (theme == Theme::Material).then(matugen::load_or_default);
-    #[cfg(target_os = "linux")]
     let is_light = theme == Theme::MacTahoe
         || material_palette.is_some_and(matugen::MaterialPalette::is_light);
-    #[cfg(not(target_os = "linux"))]
-    let is_light = theme == Theme::MacTahoe;
 
     adw::StyleManager::default().set_color_scheme(if is_light {
         adw::ColorScheme::ForceLight
@@ -192,7 +168,6 @@ pub fn apply(provider: &ThemeProvider, theme: Theme, font: AppFont) {
     if theme == Theme::Noctalia {
         css.push_str(include_str!("styles/noctalia.css"));
     }
-    #[cfg(target_os = "linux")]
     if let Some(palette) = material_palette {
         css.push_str(&palette.css_variables());
         css.push_str(include_str!("styles/material.css"));
@@ -203,14 +178,11 @@ pub fn apply(provider: &ThemeProvider, theme: Theme, font: AppFont) {
     if font == AppFont::Wide {
         css.push_str(include_str!("styles/wide_font.css"));
     }
-    #[cfg(target_os = "linux")]
     if let Some(palette) = material_palette {
         css.push_str(&palette.logo_tone_css());
     } else {
         css.push_str(&theme.logo_tone().css());
     }
-    #[cfg(not(target_os = "linux"))]
-    css.push_str(&theme.logo_tone().css());
     css.push_str(include_str!("styles/play_hover.css"));
     if gtk::Settings::default().is_some_and(|s| !s.is_gtk_enable_animations()) {
         css.push_str(

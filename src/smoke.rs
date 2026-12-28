@@ -4,6 +4,16 @@ use gtk::prelude::*;
 use std::time::Duration;
 
 const SCREENSHOT_ATTEMPTS: u32 = 50;
+const DEFAULT_SCREENSHOT_DELAY_MS: u64 = 900;
+
+fn screenshot_delay() -> Duration {
+    Duration::from_millis(
+        std::env::var("XYLARBLOX_SMOKE_DELAY")
+            .ok()
+            .and_then(|delay| delay.parse().ok())
+            .unwrap_or(DEFAULT_SCREENSHOT_DELAY_MS),
+    )
+}
 
 pub fn schedule_if_requested(app: &impl IsA<gtk::Application>, state: &crate::state::AppState) {
     if std::env::var_os("XYLARBLOX_SMOKE_TEST").is_none() {
@@ -58,7 +68,7 @@ pub fn schedule_if_requested(app: &impl IsA<gtk::Application>, state: &crate::st
     }
 
     glib::spawn_future_local(async move {
-        glib::timeout_future(Duration::from_millis(900)).await;
+        glib::timeout_future(screenshot_delay()).await;
         for attempts_left in (0..SCREENSHOT_ATTEMPTS).rev() {
             let result = application
                 .windows()

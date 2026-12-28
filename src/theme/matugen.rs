@@ -1,6 +1,10 @@
+#[cfg(target_os = "linux")]
 use gtk::glib;
+#[cfg(target_os = "linux")]
 use serde_json::Value;
+#[cfg(target_os = "linux")]
 use std::collections::HashMap;
+#[cfg(target_os = "linux")]
 use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -15,6 +19,7 @@ impl Rgb {
         Self { red, green, blue }
     }
 
+    #[cfg(target_os = "linux")]
     pub fn parse(raw: &str) -> Option<Self> {
         let value = raw.trim().trim_end_matches(';').trim();
         if let Some(hex) = value.strip_prefix('#') {
@@ -23,6 +28,7 @@ impl Rgb {
         Self::parse_rgb_function(value)
     }
 
+    #[cfg(target_os = "linux")]
     fn parse_hex(hex: &str) -> Option<Self> {
         match hex.len() {
             3 => Some(Self::new(
@@ -39,6 +45,7 @@ impl Rgb {
         }
     }
 
+    #[cfg(target_os = "linux")]
     fn parse_rgb_function(value: &str) -> Option<Self> {
         let inner = value
             .strip_prefix("rgba(")
@@ -85,6 +92,7 @@ impl Rgb {
         )
     }
 
+    #[cfg(target_os = "linux")]
     pub fn contrast_text(self) -> Self {
         if self.is_light() {
             Self::new(0x14, 0x17, 0x1f)
@@ -94,6 +102,7 @@ impl Rgb {
     }
 }
 
+#[cfg(target_os = "linux")]
 fn parse_channel(text: &str) -> Option<u8> {
     if let Some(percent) = text.strip_suffix('%') {
         let value = percent.parse::<f64>().ok()?;
@@ -308,6 +317,7 @@ impl MaterialPalette {
         )
     }
 
+    #[cfg(target_os = "linux")]
     fn from_tokens(tokens: &HashMap<String, Rgb>) -> Option<Self> {
         let pick = |names: &[&str]| names.iter().find_map(|name| tokens.get(*name).copied());
         let surface = pick(&["surface", "background", "window_bg_color", "view_bg_color"])?;
@@ -441,292 +451,307 @@ impl MaterialPalette {
     }
 }
 
-fn state_dir() -> PathBuf {
-    std::env::var_os("XDG_STATE_HOME")
-        .filter(|dir| !dir.is_empty())
-        .map(PathBuf::from)
-        .unwrap_or_else(|| glib::home_dir().join(".local/state"))
-}
-
-fn candidate_paths() -> [PathBuf; 8] {
-    let config = glib::user_config_dir();
-    let cache = glib::user_cache_dir();
-    let state = state_dir();
-    [
-        config.join("xylarblox/colors.json"),
-        state.join("quickshell/user/generated/colors.json"),
-        cache.join("ags/user/generated/material_colors.scss"),
-        state.join("ags/user/generated/material_colors.scss"),
-        config.join("matugen/colors.json"),
-        cache.join("matugen/colors.json"),
-        config.join("gtk-4.0/colors.css"),
-        config.join("gtk-4.0/gtk.css"),
-    ]
-}
-
+#[cfg(target_os = "linux")]
 pub fn load_or_default() -> MaterialPalette {
-    candidate_paths()
-        .iter()
-        .find_map(|path| load_from_file(path))
-        .unwrap_or_else(MaterialPalette::end4_default)
+    linux_sources::load().unwrap_or_else(MaterialPalette::end4_default)
 }
 
-fn load_from_file(path: &Path) -> Option<MaterialPalette> {
-    let contents = std::fs::read_to_string(path).ok()?;
-    let extension = path
-        .extension()
-        .and_then(|ext| ext.to_str())
-        .map(str::to_ascii_lowercase);
-    let tokens = match extension.as_deref() {
-        Some("json") => parse_json_tokens(&contents),
-        Some("scss") => parse_scss_tokens(&contents),
-        Some("css") => parse_css_tokens(&contents, path.parent(), true),
-        _ => None,
-    }?;
-    if path.file_name().and_then(|name| name.to_str()) == Some("gtk.css")
-        && !looks_like_complete_gtk_palette(&tokens)
-    {
-        return None;
+#[cfg(not(target_os = "linux"))]
+pub fn load_or_default() -> MaterialPalette {
+    MaterialPalette::end4_default()
+}
+
+#[cfg(target_os = "linux")]
+mod linux_sources {
+    use super::*;
+
+    pub fn load() -> Option<MaterialPalette> {
+        candidate_paths()
+            .iter()
+            .find_map(|path| load_from_file(path))
     }
-    MaterialPalette::from_tokens(&tokens)
-}
 
-fn looks_like_complete_gtk_palette(tokens: &HashMap<String, Rgb>) -> bool {
-    let has_background = tokens.contains_key("surface")
-        || tokens.contains_key("background")
-        || tokens.contains_key("window_bg_color");
-    let has_foreground =
-        tokens.contains_key("on_surface") || tokens.contains_key("window_fg_color");
-    let has_accent = tokens.contains_key("primary")
-        || tokens.contains_key("accent_bg_color")
-        || tokens.contains_key("accent_color");
-    has_background && has_foreground && has_accent
-}
+    fn state_dir() -> PathBuf {
+        std::env::var_os("XDG_STATE_HOME")
+            .filter(|dir| !dir.is_empty())
+            .map(PathBuf::from)
+            .unwrap_or_else(|| glib::home_dir().join(".local/state"))
+    }
 
-fn parse_json_tokens(contents: &str) -> Option<HashMap<String, Rgb>> {
-    let parsed: Value = serde_json::from_str(contents).ok()?;
-    let root = parsed.as_object()?;
-    let preferred_mode = preferred_mode_from_json(root);
-    let mut tokens = HashMap::new();
+    fn candidate_paths() -> [PathBuf; 8] {
+        let config = glib::user_config_dir();
+        let cache = glib::user_cache_dir();
+        let state = state_dir();
+        [
+            config.join("xylarblox/colors.json"),
+            state.join("quickshell/user/generated/colors.json"),
+            cache.join("ags/user/generated/material_colors.scss"),
+            state.join("ags/user/generated/material_colors.scss"),
+            config.join("matugen/colors.json"),
+            cache.join("matugen/colors.json"),
+            config.join("gtk-4.0/colors.css"),
+            config.join("gtk-4.0/gtk.css"),
+        ]
+    }
 
-    if let Some(colors) = root.get("colors").and_then(Value::as_object) {
-        if let Some(mode_map) = colors.get(preferred_mode).and_then(Value::as_object) {
-            collect_json_color_map(mode_map, preferred_mode, &mut tokens);
+    fn load_from_file(path: &Path) -> Option<MaterialPalette> {
+        let contents = std::fs::read_to_string(path).ok()?;
+        let extension = path
+            .extension()
+            .and_then(|ext| ext.to_str())
+            .map(str::to_ascii_lowercase);
+        let tokens = match extension.as_deref() {
+            Some("json") => parse_json_tokens(&contents),
+            Some("scss") => parse_scss_tokens(&contents),
+            Some("css") => parse_css_tokens(&contents, path.parent(), true),
+            _ => None,
+        }?;
+        if path.file_name().and_then(|name| name.to_str()) == Some("gtk.css")
+            && !looks_like_complete_gtk_palette(&tokens)
+        {
+            return None;
         }
-        collect_json_color_map(colors, preferred_mode, &mut tokens);
+        MaterialPalette::from_tokens(&tokens)
     }
-    collect_json_color_map(root, preferred_mode, &mut tokens);
 
-    (!tokens.is_empty()).then_some(tokens)
-}
+    pub(super) fn looks_like_complete_gtk_palette(tokens: &HashMap<String, Rgb>) -> bool {
+        let has_background = tokens.contains_key("surface")
+            || tokens.contains_key("background")
+            || tokens.contains_key("window_bg_color");
+        let has_foreground =
+            tokens.contains_key("on_surface") || tokens.contains_key("window_fg_color");
+        let has_accent = tokens.contains_key("primary")
+            || tokens.contains_key("accent_bg_color")
+            || tokens.contains_key("accent_color");
+        has_background && has_foreground && has_accent
+    }
 
-fn preferred_mode_from_json(root: &serde_json::Map<String, Value>) -> &'static str {
-    if let Some(mode) = root.get("mode").and_then(Value::as_str) {
-        if mode.eq_ignore_ascii_case("light") {
-            return "light";
+    pub(super) fn parse_json_tokens(contents: &str) -> Option<HashMap<String, Rgb>> {
+        let parsed: Value = serde_json::from_str(contents).ok()?;
+        let root = parsed.as_object()?;
+        let preferred_mode = preferred_mode_from_json(root);
+        let mut tokens = HashMap::new();
+
+        if let Some(colors) = root.get("colors").and_then(Value::as_object) {
+            if let Some(mode_map) = colors.get(preferred_mode).and_then(Value::as_object) {
+                collect_json_color_map(mode_map, preferred_mode, &mut tokens);
+            }
+            collect_json_color_map(colors, preferred_mode, &mut tokens);
         }
-        if mode.eq_ignore_ascii_case("dark") {
-            return "dark";
-        }
-    }
-    if let Some(is_dark) = root.get("is_dark_mode").and_then(Value::as_bool) {
-        return if is_dark { "dark" } else { "light" };
-    }
-    "dark"
-}
+        collect_json_color_map(root, preferred_mode, &mut tokens);
 
-fn collect_json_color_map(
-    map: &serde_json::Map<String, Value>,
-    preferred_mode: &str,
-    tokens: &mut HashMap<String, Rgb>,
-) {
-    for (raw_key, value) in map {
-        if let Some(rgb) = extract_json_rgb(value, preferred_mode) {
-            let key = normalize_token_key(raw_key);
-            if !key.is_empty() {
-                tokens.entry(key).or_insert(rgb);
+        (!tokens.is_empty()).then_some(tokens)
+    }
+
+    fn preferred_mode_from_json(root: &serde_json::Map<String, Value>) -> &'static str {
+        if let Some(mode) = root.get("mode").and_then(Value::as_str) {
+            if mode.eq_ignore_ascii_case("light") {
+                return "light";
+            }
+            if mode.eq_ignore_ascii_case("dark") {
+                return "dark";
             }
         }
+        if let Some(is_dark) = root.get("is_dark_mode").and_then(Value::as_bool) {
+            return if is_dark { "dark" } else { "light" };
+        }
+        "dark"
     }
-}
 
-fn extract_json_rgb(value: &Value, preferred_mode: &str) -> Option<Rgb> {
-    match value {
-        Value::String(text) => Rgb::parse(text),
-        Value::Object(object) => {
-            if let Some(hex) = object.get("hex").and_then(Value::as_str) {
-                return Rgb::parse(hex);
-            }
-            if let Some(color) = object.get("color").and_then(Value::as_str) {
-                return Rgb::parse(color);
-            }
-            for branch in ["default", preferred_mode, "dark", "light"] {
-                if let Some(nested) = object.get(branch)
-                    && let Some(rgb) = extract_json_rgb(nested, preferred_mode)
-                {
-                    return Some(rgb);
+    fn collect_json_color_map(
+        map: &serde_json::Map<String, Value>,
+        preferred_mode: &str,
+        tokens: &mut HashMap<String, Rgb>,
+    ) {
+        for (raw_key, value) in map {
+            if let Some(rgb) = extract_json_rgb(value, preferred_mode) {
+                let key = normalize_token_key(raw_key);
+                if !key.is_empty() {
+                    tokens.entry(key).or_insert(rgb);
                 }
             }
-            None
         }
-        _ => None,
     }
-}
 
-fn parse_scss_tokens(contents: &str) -> Option<HashMap<String, Rgb>> {
-    let mut tokens = HashMap::new();
-    for line in contents.lines() {
-        let Some(rest) = line.trim().strip_prefix('$') else {
-            continue;
-        };
-        let Some((name, value)) = rest.split_once(':') else {
-            continue;
-        };
-        let clean = value
-            .split("//")
-            .next()
-            .unwrap_or(value)
-            .split("/*")
-            .next()
-            .unwrap_or(value)
-            .trim()
-            .trim_end_matches(';')
-            .trim_end_matches("!default")
-            .trim();
-        if let Some(rgb) = Rgb::parse(clean) {
-            let key = normalize_token_key(name);
-            if !key.is_empty() {
-                tokens.insert(key, rgb);
+    fn extract_json_rgb(value: &Value, preferred_mode: &str) -> Option<Rgb> {
+        match value {
+            Value::String(text) => Rgb::parse(text),
+            Value::Object(object) => {
+                if let Some(hex) = object.get("hex").and_then(Value::as_str) {
+                    return Rgb::parse(hex);
+                }
+                if let Some(color) = object.get("color").and_then(Value::as_str) {
+                    return Rgb::parse(color);
+                }
+                for branch in ["default", preferred_mode, "dark", "light"] {
+                    if let Some(nested) = object.get(branch)
+                        && let Some(rgb) = extract_json_rgb(nested, preferred_mode)
+                    {
+                        return Some(rgb);
+                    }
+                }
+                None
             }
-        }
-    }
-    (!tokens.is_empty()).then_some(tokens)
-}
-
-fn parse_css_tokens(
-    contents: &str,
-    base_dir: Option<&Path>,
-    allow_imports: bool,
-) -> Option<HashMap<String, Rgb>> {
-    let mut tokens = HashMap::new();
-
-    if allow_imports && let Some(dir) = base_dir {
-        for import_path in extract_css_imports(contents, dir) {
-            if let Ok(imported_contents) = std::fs::read_to_string(&import_path)
-                && let Some(imported_tokens) =
-                    parse_css_tokens(&imported_contents, import_path.parent(), false)
-            {
-                tokens.extend(imported_tokens);
-            }
+            _ => None,
         }
     }
 
-    let stripped = strip_css_comments(contents);
-    for statement in stripped.split([';', '{', '}']) {
-        let trimmed = statement.trim();
-        if let Some(rest) = trimmed.strip_prefix("@define-color") {
-            let mut parts = rest.split_whitespace();
-            let Some(name) = parts.next() else {
+    pub(super) fn parse_scss_tokens(contents: &str) -> Option<HashMap<String, Rgb>> {
+        let mut tokens = HashMap::new();
+        for line in contents.lines() {
+            let Some(rest) = line.trim().strip_prefix('$') else {
                 continue;
             };
-            let value = parts.collect::<Vec<_>>().join(" ");
-            if let Some(rgb) = Rgb::parse(&value) {
+            let Some((name, value)) = rest.split_once(':') else {
+                continue;
+            };
+            let clean = value
+                .split("//")
+                .next()
+                .unwrap_or(value)
+                .split("/*")
+                .next()
+                .unwrap_or(value)
+                .trim()
+                .trim_end_matches(';')
+                .trim_end_matches("!default")
+                .trim();
+            if let Some(rgb) = Rgb::parse(clean) {
                 let key = normalize_token_key(name);
                 if !key.is_empty() {
                     tokens.insert(key, rgb);
                 }
             }
-        } else if let Some(rest) = trimmed.strip_prefix("--")
-            && let Some((name, value)) = rest.split_once(':')
-            && let Some(rgb) = Rgb::parse(value)
-        {
-            let key = normalize_token_key(name);
-            if !key.is_empty() {
-                tokens.insert(key, rgb);
+        }
+        (!tokens.is_empty()).then_some(tokens)
+    }
+
+    pub(super) fn parse_css_tokens(
+        contents: &str,
+        base_dir: Option<&Path>,
+        allow_imports: bool,
+    ) -> Option<HashMap<String, Rgb>> {
+        let mut tokens = HashMap::new();
+
+        if allow_imports && let Some(dir) = base_dir {
+            for import_path in extract_css_imports(contents, dir) {
+                if let Ok(imported_contents) = std::fs::read_to_string(&import_path)
+                    && let Some(imported_tokens) =
+                        parse_css_tokens(&imported_contents, import_path.parent(), false)
+                {
+                    tokens.extend(imported_tokens);
+                }
             }
         }
-    }
 
-    (!tokens.is_empty()).then_some(tokens)
-}
-
-fn extract_css_imports(contents: &str, base_dir: &Path) -> Vec<PathBuf> {
-    let mut paths = Vec::new();
-    for line in contents.lines() {
-        let Some(rest) = line.trim().strip_prefix("@import") else {
-            continue;
-        };
-        let rest = rest.trim().trim_end_matches(';').trim();
-        let candidate = rest
-            .strip_prefix("url(")
-            .and_then(|inner| inner.strip_suffix(')'))
-            .unwrap_or(rest)
-            .trim()
-            .trim_matches(['"', '\'']);
-        if candidate.is_empty() || candidate.contains("://") {
-            continue;
-        }
-        let path = Path::new(candidate);
-        let resolved = if path.is_absolute() {
-            path.to_path_buf()
-        } else {
-            base_dir.join(path)
-        };
-        if resolved.is_file() {
-            paths.push(resolved);
-        }
-    }
-    paths
-}
-
-fn strip_css_comments(contents: &str) -> String {
-    let mut output = String::with_capacity(contents.len());
-    let mut rest = contents;
-    while let Some((before, after_open)) = rest.split_once("/*") {
-        output.push_str(before);
-        match after_open.split_once("*/") {
-            Some((_, after_close)) => rest = after_close,
-            None => return output,
-        }
-    }
-    output.push_str(rest);
-    output
-}
-
-fn normalize_token_key(raw: &str) -> String {
-    let trimmed = raw.trim().trim_start_matches("--").trim_start_matches('$');
-    let without_md = trimmed
-        .strip_prefix("md-sys-color-")
-        .or_else(|| trimmed.strip_prefix("md_sys_color_"))
-        .or_else(|| trimmed.strip_prefix("m3-"))
-        .or_else(|| trimmed.strip_prefix("m3_"))
-        .or_else(|| trimmed.strip_prefix("m3"))
-        .unwrap_or(trimmed);
-
-    let mut normalized = String::with_capacity(without_md.len() + 4);
-    let mut previous_was_lower = false;
-    for ch in without_md.chars() {
-        if ch == '-' || ch == '_' || ch == ' ' {
-            if !normalized.ends_with('_') && !normalized.is_empty() {
-                normalized.push('_');
+        let stripped = strip_css_comments(contents);
+        for statement in stripped.split([';', '{', '}']) {
+            let trimmed = statement.trim();
+            if let Some(rest) = trimmed.strip_prefix("@define-color") {
+                let mut parts = rest.split_whitespace();
+                let Some(name) = parts.next() else {
+                    continue;
+                };
+                let value = parts.collect::<Vec<_>>().join(" ");
+                if let Some(rgb) = Rgb::parse(&value) {
+                    let key = normalize_token_key(name);
+                    if !key.is_empty() {
+                        tokens.insert(key, rgb);
+                    }
+                }
+            } else if let Some(rest) = trimmed.strip_prefix("--")
+                && let Some((name, value)) = rest.split_once(':')
+                && let Some(rgb) = Rgb::parse(value)
+            {
+                let key = normalize_token_key(name);
+                if !key.is_empty() {
+                    tokens.insert(key, rgb);
+                }
             }
-            previous_was_lower = false;
-        } else if ch.is_ascii_uppercase() {
-            if previous_was_lower && !normalized.ends_with('_') {
-                normalized.push('_');
-            }
-            normalized.push(ch.to_ascii_lowercase());
-            previous_was_lower = false;
-        } else if ch.is_ascii_alphanumeric() {
-            normalized.push(ch);
-            previous_was_lower = ch.is_ascii_lowercase() || ch.is_ascii_digit();
         }
+
+        (!tokens.is_empty()).then_some(tokens)
     }
-    normalized.trim_matches('_').to_owned()
+
+    fn extract_css_imports(contents: &str, base_dir: &Path) -> Vec<PathBuf> {
+        let mut paths = Vec::new();
+        for line in contents.lines() {
+            let Some(rest) = line.trim().strip_prefix("@import") else {
+                continue;
+            };
+            let rest = rest.trim().trim_end_matches(';').trim();
+            let candidate = rest
+                .strip_prefix("url(")
+                .and_then(|inner| inner.strip_suffix(')'))
+                .unwrap_or(rest)
+                .trim()
+                .trim_matches(['"', '\'']);
+            if candidate.is_empty() || candidate.contains("://") {
+                continue;
+            }
+            let path = Path::new(candidate);
+            let resolved = if path.is_absolute() {
+                path.to_path_buf()
+            } else {
+                base_dir.join(path)
+            };
+            if resolved.is_file() {
+                paths.push(resolved);
+            }
+        }
+        paths
+    }
+
+    fn strip_css_comments(contents: &str) -> String {
+        let mut output = String::with_capacity(contents.len());
+        let mut rest = contents;
+        while let Some((before, after_open)) = rest.split_once("/*") {
+            output.push_str(before);
+            match after_open.split_once("*/") {
+                Some((_, after_close)) => rest = after_close,
+                None => return output,
+            }
+        }
+        output.push_str(rest);
+        output
+    }
+
+    fn normalize_token_key(raw: &str) -> String {
+        let trimmed = raw.trim().trim_start_matches("--").trim_start_matches('$');
+        let without_md = trimmed
+            .strip_prefix("md-sys-color-")
+            .or_else(|| trimmed.strip_prefix("md_sys_color_"))
+            .or_else(|| trimmed.strip_prefix("m3-"))
+            .or_else(|| trimmed.strip_prefix("m3_"))
+            .or_else(|| trimmed.strip_prefix("m3"))
+            .unwrap_or(trimmed);
+
+        let mut normalized = String::with_capacity(without_md.len() + 4);
+        let mut previous_was_lower = false;
+        for ch in without_md.chars() {
+            if ch == '-' || ch == '_' || ch == ' ' {
+                if !normalized.ends_with('_') && !normalized.is_empty() {
+                    normalized.push('_');
+                }
+                previous_was_lower = false;
+            } else if ch.is_ascii_uppercase() {
+                if previous_was_lower && !normalized.ends_with('_') {
+                    normalized.push('_');
+                }
+                normalized.push(ch.to_ascii_lowercase());
+                previous_was_lower = false;
+            } else if ch.is_ascii_alphanumeric() {
+                normalized.push(ch);
+                previous_was_lower = ch.is_ascii_lowercase() || ch.is_ascii_digit();
+            }
+        }
+        normalized.trim_matches('_').to_owned()
+    }
 }
 
-#[cfg(test)]
+#[cfg(all(test, target_os = "linux"))]
 mod tests {
+    use super::linux_sources::*;
     use super::*;
 
     #[test]
